@@ -107,8 +107,11 @@ I ran the same 7 companies through the Phase 2B single agent (the baseline) and 
 
 There is also a retrieval eval: hit@1, hit@5, MRR and answer@5 for hybrid vs semantic vs keyword search, across chunking strategies (`evals/retrieval_eval.py`).
 
+**Does the cited source actually support the claim?** `cited %` only checks that a line has a citation. So I sampled 20 cited lines from the six graph briefings above (17 facts, 3 untagged analysis lines) and compared each with the text the agent saw for its sources (cached web snippets or the knowledge-base section). **14 supported, 6 partially supported, 0 unsupported.** No invented facts or wrong citations; the partial cases are drift: a company quote turned into an industry trend, an article date used as the announcement date, non-Fortune-500 customers given as Fortune 500 examples, and untagged "why it matters" lines that overstate. The check was done by Claude in a development session (not by the pipeline's own model), once, on n = 20 (`evals/faithfulness_sample.py`, `evals/results/20261130-faithfulness_check.json`).
+
 ## Limitations
 
+- **Analysis sub-lines carry no tag of their own:** "why it matters" lines under an opportunity or risk can read as facts, and the faithfulness check found them the most likely to overstate.
 - **Industry Overview** is often generic: the judge doesn't check that section.
 - **The latest financials** are sometimes a year old.
 - **Facts backed only by tier-4 sources** (for example a headquarters city) are marked low confidence.
@@ -332,8 +335,11 @@ flowchart TB
 
 יש גם הערכת אחזור: hit@1, hit@5, MRR ו-answer@5 לחיפוש היברידי מול סמנטי מול מילות מפתח, על פני כמה שיטות חיתוך (`evals/retrieval_eval.py`).
 
+**האם המקור המצוטט באמת תומך בטענה?** `cited %` רק בודק שיש בשורה ציטוט. לכן דגמתי 20 שורות עם ציטוט מששת תדריכי הגרף שבטבלה (17 עובדות ו-3 שורות ניתוח בלי תווית), והשוויתי כל אחת לטקסט שהסוכן ראה במקורות שלה (קטעי אינטרנט שמורים או הסעיף ממאגר הידע). **14 נתמכות, 6 נתמכות חלקית, 0 לא נתמכות.** אין עובדות מומצאות ואין ציטוטים שגויים; המקרים החלקיים הם סטייה: ציטוט של החברה שהפך למגמה בענף, תאריך הכתבה במקום תאריך ההודעה, לקוחות שאינם ב-Fortune 500 כדוגמאות ל-Fortune 500, ושורות "why it matters" בלי תווית שמגזימות. הבדיקה נעשתה על ידי Claude בסשן פיתוח (לא על ידי המודל של המערכת), פעם אחת, על n = 20 (`evals/faithfulness_sample.py`, `evals/results/20261130-faithfulness_check.json`).
+
 ## מגבלות
 
+- **לשורות הניתוח המשניות אין תווית משלהן:** שורות "why it matters" מתחת להזדמנות או לסיכון עלולות להיקרא כעובדות, ובדיקת הנאמנות מצאה שהן הנוטות ביותר להגזים.
 - **סקירת התעשייה** יוצאת לרוב כללית: השופט לא בודק את הפרק הזה.
 - **הנתונים הפיננסיים האחרונים** לפעמים בני שנה.
 - **עובדות שנשענות רק על מקורות בדרגה 4** (למשל עיר המטה) מסומנות בביטחון נמוך.

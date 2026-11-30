@@ -1,8 +1,12 @@
 # Deal-Prep Copilot
 
-[![CI](https://github.com/shellybh/deal-prep-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/shellybh/deal-prep-copilot/actions/workflows/ci.yml)
+[![CI](https://github.com/shellybh/deal-prep-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/shellybh/deal-prep-copilot/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**English** · [עברית](#עברית)
 
 An AI research assistant for B2B meetings. You give it a company name and the meeting type, and about three minutes later you get a briefing in Hebrew or English. It has a one-page summary and a 12-section appendix, and every fact points to a source: either a web page or a document from the seller's own knowledge base.
+
+## Demo
 
 **Live demo:** [deal-prep-copilot.streamlit.app](https://deal-prep-copilot.streamlit.app/). Sample briefings open without an access code. Live runs need one (ask me), because the demo runs on free-tier quotas.
 
@@ -12,12 +16,29 @@ https://github.com/user-attachments/assets/fb1dc1e1-28fb-47b4-8f5e-72aecbc0eefa
 
 [Download the MP4](docs/video/deal-prep-copilot-demo.mp4) (3 MB) if the player doesn't load.
 
-
 ![Browsing the sample briefings: English, then Hebrew (right-to-left), then the glossary](docs/images/demo.gif)
 
 > **Where it started.** This began as a demo project in an AI developer course. The course supplied the initial idea, the initial prompt, and the demo dataset: NexaStream's internal documents, the competitor battle cards and the CRM export. I designed and wrote the architecture, the agents, the research and RAG pipelines, the evaluation, the demo mode and all the decisions in [`DECISIONS.md`](DECISIONS.md).
 
-## What it does
+### Screenshots
+
+**The form and the sample briefings.** Visitors without an access code see the samples; a code holder also sees the briefings from their own session.
+
+![The home page: meeting form, demo scenario and the sample briefings in the sidebar](docs/images/home.png)
+
+**A live run in progress.** Each stage reports what it found as it finishes: sources, Tavily credits, research rounds and internal excerpts.
+
+![A live run: identification, web, competitor and internal research done, strategic analysis running](docs/images/progress.png)
+
+**An English briefing.** A one-page summary, then the 12-section appendix. Every line ends with its sources, and analysis is labeled as such.
+
+![An English sample briefing for a strategic partnership meeting with Snowflake](docs/images/briefing-en.png)
+
+**A Hebrew briefing, right-to-left.** Meeting strategy, recommended questions and next steps, each marked as a recommendation and cited.
+
+![A Hebrew sample briefing, rendered right-to-left: meeting strategy, questions and next steps](docs/images/briefing-he.png)
+
+## How it works
 
 1. **Identifies the company** from the web or the knowledge base. It stops and asks for the website instead of guessing, and a fictional company comes back as "not identified".
 2. **Research Agent** (tool-calling, `gemini-3.5-flash-lite`):
@@ -36,25 +57,7 @@ https://github.com/user-attachments/assets/fb1dc1e1-28fb-47b4-8f5e-72aecbc0eefa
 
 The briefing labels every item: fact, internal document, user-provided, AI analysis or AI recommendation, plus low confidence and conflicting sources. Gaps go under *Missing information* instead of being filled in.
 
-## Screenshots
-
-**The form and the sample briefings.** Visitors without an access code see the samples; a code holder also sees the briefings from their own session.
-
-![The home page: meeting form, demo scenario and the sample briefings in the sidebar](docs/images/home.png)
-
-**A live run in progress.** Each stage reports what it found as it finishes: sources, Tavily credits, research rounds and internal excerpts.
-
-![A live run: identification, web, competitor and internal research done, strategic analysis running](docs/images/progress.png)
-
-**An English briefing.** A one-page summary, then the 12-section appendix. Every line ends with its sources, and analysis is labeled as such.
-
-![An English sample briefing for a strategic partnership meeting with Snowflake](docs/images/briefing-en.png)
-
-**A Hebrew briefing, right-to-left.** Meeting strategy, recommended questions and next steps, each marked as a recommendation and cited.
-
-![A Hebrew sample briefing, rendered right-to-left: meeting strategy, questions and next steps](docs/images/briefing-he.png)
-
-## Architecture
+### Architecture
 
 ```mermaid
 flowchart TB
@@ -104,6 +107,19 @@ I ran the same 7 companies through the Phase 2B single agent (the baseline) and 
 
 There is also a retrieval eval: hit@1, hit@5, MRR and answer@5 for hybrid vs semantic vs keyword search, across chunking strategies (`evals/retrieval_eval.py`).
 
+## Limitations
+
+- **Industry Overview** is often generic: the judge doesn't check that section.
+- **The latest financials** are sometimes a year old.
+- **Facts backed only by tier-4 sources** (for example a headquarters city) are marked low confidence.
+- **News varies between runs:** live runs aren't cached.
+- **Hebrew wording** has occasional typos.
+- **The competitor section** sometimes lists our own competitors even when the target company has no link to them.
+- **Two request fields** (`compare_with` and `focus`) are accepted but not used by the agents yet.
+- **The extra research round is covered by unit tests only:** in every live run so far the first round already met the completeness criteria, so the extra round never triggered.
+- **If both flash and the flash-lite fallback fail at the writing step**, the run ends as failed with no briefing shown. The research is saved in the database, but the UI doesn't show a partial briefing for this case. (If analysis fails, the UI does show a partial briefing.)
+- **The retrieval eval is saturated:** 18 queries, written from the same documents they search (hybrid scores 1.0 on every metric). It catches regressions but doesn't show real-world recall; a harder, independently written query set is future work.
+
 ## How it copes with free-tier limits
 
 Everything runs on free tiers with no credit card. The tightest limit is Gemini flash at **20 requests per day**, and rejected requests count too.
@@ -145,7 +161,7 @@ The full log with context and alternatives is in [`DECISIONS.md`](DECISIONS.md).
 | Web research | Tavily |
 | Database | Supabase: Postgres + pgvector + full-text search, RLS, versioned SQL migrations |
 | Backend extras | FastAPI knowledge-base API with roles and RLS, plus a DB-backed job queue for ingestion (built in the early phases, not used by the demo UI) |
-| Tests / CI | pytest (277 unit tests, plus integration tests against a dev project), gitleaks, GitHub Actions |
+| Tests / CI | pytest (282 unit tests, plus integration tests against a dev project), gitleaks, GitHub Actions |
 
 ## About the demo data
 
@@ -157,34 +173,6 @@ The knowledge base holds synthetic internal documents of **NexaStream**, a ficti
 - a small CRM export of past deals ([`crm_historical_win_loss_data_2025_2026.csv`](crm_historical_win_loss_data_2025_2026.csv)), indexed as a regular searchable document
 
 Every briefing is written from NexaStream's point of view. The external research is real, through Tavily, and the internal facts come from these synthetic documents. In a real deployment, an organization would load its own documents through the knowledge-base API or `backend/ingest_data.py`.
-
-## Known limitations
-
-- **Industry Overview** is often generic: the judge doesn't check that section.
-- **The latest financials** are sometimes a year old.
-- **Facts backed only by tier-4 sources** (for example a headquarters city) are marked low confidence.
-- **News varies between runs:** live runs aren't cached.
-- **Hebrew wording** has occasional typos.
-- **The competitor section** sometimes lists our own competitors even when the target company has no link to them.
-- **Two request fields** (`compare_with` and `focus`) are accepted but not used by the agents yet.
-- **The extra research round is covered by unit tests only:** in every live run so far the first round already met the completeness criteria, so the extra round never triggered.
-- **If both flash and the flash-lite fallback fail at the writing step**, the run ends as failed with no briefing shown. The research is saved in the database, but the UI doesn't show a partial briefing for this case. (If analysis fails, the UI does show a partial briefing.)
-- **The retrieval eval is saturated:** 18 queries, written from the same documents they search (hybrid scores 1.0 on every metric). It catches regressions but doesn't show real-world recall; a harder, independently written query set is future work.
-
-## Future work
-
-- **Agents:** split the Research Agent into parallel internal / web / competitor agents (D36).
-- **Briefings:** editing with an immutable original, version comparison, PDF export (a Hebrew RTL spike passed), follow-up research.
-- **Product:**
-  - an organization profile and personal profiles
-  - templates
-  - an admin settings UI with versions and rollback
-  - feedback and claim reports
-  - per-user quotas and cost views
-- **UI:**
-  - a React frontend: a skeleton was built and set aside for Streamlit (D39)
-  - a knowledge-base management screen: the API exists
-- **Ingestion:** OCR for scanned PDFs.
 
 ## Run it locally
 
@@ -208,6 +196,256 @@ copy .env.example .env          # fill in Gemini, Tavily and Supabase keys
 
 Deployment is described in [`deployment_guide.md`](deployment_guide.md).
 
+## Future work
+
+- **Agents:** split the Research Agent into parallel internal / web / competitor agents (D36).
+- **Briefings:** editing with an immutable original, version comparison, PDF export (a Hebrew RTL spike passed), follow-up research.
+- **Product:**
+  - an organization profile and personal profiles
+  - templates
+  - an admin settings UI with versions and rollback
+  - feedback and claim reports
+  - per-user quotas and cost views
+- **UI:**
+  - a React frontend: a skeleton was built and set aside for Streamlit (D39)
+  - a knowledge-base management screen: the API exists
+- **Ingestion:** OCR for scanned PDFs.
+
+## License
+
+Code: [MIT](LICENSE). The demo dataset (`rag_knowledge_base/` and the CRM CSV) came from the course and is not covered by the license.
+
 ---
 
 This was developed in a private repository in November 2026 and published here with a condensed history.
+
+---
+
+<div dir="rtl">
+
+# עברית
+
+[English](#deal-prep-copilot) · **עברית**
+
+עוזר מחקר מבוסס AI לפגישות B2B. מזינים שם חברה וסוג פגישה, ותוך כשלוש דקות מקבלים תדריך בעברית או באנגלית: סיכום של עמוד אחד ונספח של 12 פרקים, וכל עובדה מפנה למקור: דף אינטרנט או מסמך ממאגר הידע של המוכר עצמו.
+
+## הדגמה
+
+**הדגמה חיה:** [deal-prep-copilot.streamlit.app](https://deal-prep-copilot.streamlit.app/). תדריכי הדוגמה נפתחים בלי קוד גישה. הרצה חיה דורשת קוד (אפשר לבקש ממני), כי ההדגמה רצה על מכסות חינמיות.
+
+**סרטון של דקה** (הדרכה מוקראת: הרצה חיה, תדריך באנגלית ותדריך בעברית, והארכיטקטורה): [לצפייה בסרטון](https://github.com/user-attachments/assets/fb1dc1e1-28fb-47b4-8f5e-72aecbc0eefa) · [הורדת ה-MP4](docs/video/deal-prep-copilot-demo.mp4) (3 MB).
+
+![דפדוף בתדריכי הדוגמה: אנגלית, אחר כך עברית (מימין לשמאל), ואז מילון המונחים](docs/images/demo.gif)
+
+> **איך זה התחיל.** הפרויקט התחיל כפרויקט הדגמה בקורס מפתחי AI. הקורס סיפק את הרעיון הראשוני, את הפרומפט הראשוני ואת נתוני ההדגמה: המסמכים הפנימיים של NexaStream, כרטיסי הקרב מול מתחרים וייצוא ה-CRM. את הארכיטקטורה, הסוכנים, צינורות המחקר וה-RAG, ההערכה, מצב ההדגמה וכל ההחלטות שב-[`DECISIONS.md`](DECISIONS.md) תכננתי וכתבתי בעצמי.
+
+### צילומי מסך
+
+**הטופס ותדריכי הדוגמה.** מבקרים בלי קוד גישה רואים את הדוגמאות; מי שיש לו קוד רואה גם את התדריכים מהסשן שלו.
+
+![דף הבית: טופס הפגישה, תרחיש ההדגמה ותדריכי הדוגמה בסרגל הצד](docs/images/home.png)
+
+**הרצה חיה בתהליך.** כל שלב מדווח מה מצא כשהוא מסתיים: מקורות, קרדיטים של Tavily, סבבי מחקר וקטעים פנימיים.
+
+![הרצה חיה: זיהוי, מחקר רשת, מתחרים ומחקר פנימי הסתיימו, הניתוח האסטרטגי רץ](docs/images/progress.png)
+
+**תדריך באנגלית.** סיכום של עמוד אחד, ואחריו נספח של 12 פרקים. כל שורה מסתיימת במקורות שלה, וניתוח מסומן כניתוח.
+
+![תדריך דוגמה באנגלית לפגישת שותפות אסטרטגית עם Snowflake](docs/images/briefing-en.png)
+
+**תדריך בעברית, מימין לשמאל.** אסטרטגיית פגישה, שאלות מומלצות וצעדים הבאים, כל אחד מסומן כהמלצה ומלווה במקור.
+
+![תדריך דוגמה בעברית מימין לשמאל: אסטרטגיית פגישה, שאלות וצעדים הבאים](docs/images/briefing-he.png)
+
+## איך זה עובד
+
+1. **מזהה את החברה** מהרשת או ממאגר הידע. כשהיא לא בטוחה היא עוצרת ומבקשת את אתר החברה במקום לנחש, וחברה בדיונית חוזרת כ"לא זוהתה".
+2. **סוכן המחקר** (קריאה לכלים, `gemini-3.5-flash-lite`):
+   - חיפוש היברידי במסמכים הפנימיים (pgvector + חיפוש טקסט מלא של Postgres, משולבים ב-RRF)
+   - מחקר רשת בעברית ובאנגלית דרך Tavily, עם תקרת קרדיטים
+   - מקורות על מתחרים
+
+   כל מקור מקבל דרגת אמינות (1 רשמי … 4 אחר) ותאריך פרסום. תאריך אף פעם לא מנוחש.
+3. **בדיקת שלמות בקוד.** סבב מחקר נוסף ומוגבל רץ רק לחיפושים שלא רצו בכלל.
+4. **סוכן הניתוח והכתיבה** (`gemini-3.5-flash`): הזדמנויות וסיכונים עם חשיבות ונימוק, אסטרטגיית פגישה, שאלות וצעדים הבאים. הניתוח מותאם לסוג הפגישה (מכירה או שותפות).
+5. **בדיקות איכות**:
+   - עובדה בלי מקור תקף מסומנת מחדש כ*לא מאומתת*
+   - ניתוח בלי מקור מוסר
+   - מילים בעברית שנכתבו חלקית באותיות ערביות מתוקנות
+   - שופט מבוסס מודל קטן מסיר אמירות כלליות ("השוק תחרותי")
+
+התדריך מסמן כל פריט: עובדה, מסמך פנימי, מידע מהמשתמש, ניתוח AI או המלצת AI, וגם ביטחון נמוך ומקורות סותרים. פערים נכנסים תחת *מידע חסר* במקום שימולאו.
+
+### ארכיטקטורה
+
+התרשים (זהה לזה שבחלק האנגלי):
+
+</div>
+
+```mermaid
+flowchart TB
+    UI["Streamlit UI<br/>demo mode: samples, access code, daily cap"] --> G
+
+    subgraph G["LangGraph orchestrator"]
+        direction LR
+        I[Identify company] --> R[Research Agent]
+        R --> C{Complete?}
+        C -- "searches missing" --> X[Extra round] --> C
+        C -- yes --> A[Analysis]
+        A --> W[Writer<br/>fallback: small model on 503 / quota]
+        W --> Q[Quality checks<br/>+ generic judge]
+    end
+
+    G <--> KB[("Supabase<br/>pgvector + FTS hybrid_search<br/><i>Research Agent</i>")]
+    G <--> T["Tavily web + news<br/><i>Research Agent</i>"]
+    G <--> LLM["Gemini flash / flash-lite<br/><i>all agent steps</i>"]
+    G --> DB[("Supabase<br/>runs, stages, briefings,<br/>sources, claims, usage")]
+```
+
+<div dir="rtl">
+
+- **שני סוכנים, לא שישה.** האפיון תיאר מתזמר וחמישה סוכנים מתמחים. איחדתי אותם לשני סוכנים עם חוזי Pydantic בכל גבול, כך שאפשר לפצל אותם שוב בהמשך. הנימוקים ב-D36.
+- **כל הרצה נשמרת שלב אחר שלב** (7 שלבים × 5 סטטוסים), עם ניסיונות חוזרים. שלב שנכשל נותן תדריך חלקי שמסומן כלא שלם, ולא קריסה.
+- **רישום שימוש:** טוקנים לכל קריאת LLM וקרדיטים של Tavily לכל שלב מחקר.
+
+פירוט נוסף ב-[`ARCHITECTURE.md`](ARCHITECTURE.md): הפרקים "as built", מסעיף 6.0 והלאה.
+
+## הערכה
+
+הרצתי את אותן 7 חברות דרך הסוכן היחיד של שלב 2B (קו הבסיס) ודרך הגרף של שני הסוכנים, עם תוצאות Tavily שמורות כך ששני המצבים ראו את אותם מקורות (`evals/agent_eval.py`, מתועד ב-[`TESTING.md`](TESTING.md)).
+
+| חברה (שפה, פגישה) | 2B: נקודות / % עם מקור | גרף: נקודות / % עם מקור (טענות) | אמירות כלליות, חציון של 3 הרצות שופט (2B → גרף) |
+|---|---|---|---|
+| Snowflake (en, מכירה) | 21 / 86 | 51 / 98 | 3 → 2 |
+| monday.com (he, מכירה) | 19 / 95 | 55 / 95 | 3 → 3 |
+| QuantaLake (en, מכירה, מאגר ידע בלבד) | 21 / 95 | 49 / 94 | 0 → 2 |
+| Wix (he, שותפות) | 15 / 100 | 60 / 98 | 0 → 7 |
+| Siemens (en, שותפות) | 14 / 86 | 62 / 98 | 2 → 2 |
+| Databricks (he, מכירה) | 21 / 81 | 55 / 96 | 1 → 4 |
+| Zorbex Dynamics (בדיונית) | לא זוהתה ✓ | לא זוהתה ✓ | – |
+
+**איך אני קוראת את זה:**
+- הגרף כותב פי 2.5–4 יותר תוכן, עם שיעור מקורות זהה או טוב יותר בטענות.
+- הוא מוסיף מה שחסר בקו הבסיס: בדיקת קשר קיים מה-CRM, סיכונים, אסטרטגיית פגישה ושאלות.
+- הוא עולה בערך פי 4 בטוקנים ולוקח 1.5–3 דקות במקום פחות מדקה.
+- **השופט של האמירות הכלליות רועש.** Wix קיבל 9 / 0 / 7 על *אותו* טקסט, ולכן אני לא מדרגת את שני המצבים לפי העמודה הזו.
+
+יש גם הערכת אחזור: hit@1, hit@5, MRR ו-answer@5 לחיפוש היברידי מול סמנטי מול מילות מפתח, על פני כמה שיטות חיתוך (`evals/retrieval_eval.py`).
+
+## מגבלות
+
+- **סקירת התעשייה** יוצאת לרוב כללית: השופט לא בודק את הפרק הזה.
+- **הנתונים הפיננסיים האחרונים** לפעמים בני שנה.
+- **עובדות שנשענות רק על מקורות בדרגה 4** (למשל עיר המטה) מסומנות בביטחון נמוך.
+- **החדשות משתנות בין הרצות:** הרצות חיות לא נשמרות במטמון.
+- **בניסוח העברי** יש מדי פעם שגיאות הקלדה.
+- **פרק המתחרים** מציג לפעמים את המתחרים שלנו גם כשלחברת היעד אין קשר אליהם.
+- **שני שדות בבקשה** (`compare_with` ו-`focus`) מתקבלים אבל הסוכנים עוד לא משתמשים בהם.
+- **סבב המחקר הנוסף מכוסה רק בבדיקות יחידה:** בכל ההרצות החיות עד עכשיו הסבב הראשון כבר עמד בקריטריוני השלמות, כך שהסבב הנוסף לא הופעל אף פעם.
+- **אם גם flash וגם מודל הגיבוי flash-lite נכשלים בשלב הכתיבה**, ההרצה מסתיימת ככושלת ולא מוצג תדריך. המחקר נשמר במסד הנתונים, אבל הממשק לא מציג תדריך חלקי במקרה הזה. (אם הניתוח נכשל, הממשק כן מציג תדריך חלקי.)
+- **הערכת האחזור רוויה:** 18 שאילתות שנכתבו מתוך אותם מסמכים שהן מחפשות בהם (החיפוש ההיברידי מקבל 1.0 בכל מדד). היא תופסת רגרסיות אבל לא מראה recall בעולם האמיתי; סט שאילתות קשה יותר שנכתב באופן עצמאי הוא עבודה עתידית.
+
+## איך זה מתמודד עם מגבלות השכבה החינמית
+
+הכול רץ על שכבות חינמיות בלי כרטיס אשראי. המגבלה הצפופה ביותר היא Gemini flash עם **20 בקשות ביום**, וגם בקשות שנדחו נספרות.
+
+- **מודל לכל תפקיד (D41):**
+  - לולאת הכלים של המחקר רצה על flash-lite (500 בקשות ביום)
+  - רק ניתוח וכתיבה משתמשים ב-flash, כך שהרצה צריכה בערך 2 קריאות flash
+  - שגיאת 429 של מכסה יומית לא מנוסה שוב, והניסיונות החוזרים השקטים של ה-SDK כבויים עבור flash
+- **כותב גיבוי:** אם flash מחזיר 503 "high demand" בכל ניסיון כתיבה, או שמכסתו היומית נגמרה, הכותב מנסה פעם אחת על flash-lite. התדריך מציין אז שנכתב על ידי מודל הגיבוי, במקום לאבד את המחקר שכבר שולם עליו.
+- **מצב הדגמה ציבורי (D39):**
+  - מבקרים קוראים תדריכי דוגמה שנוצרו מראש, וזה לא עולה כלום
+  - הרצה חיה דורשת קוד גישה
+  - תקרה יומית לכל האתר נספרת באופן אטומי ב-Postgres (`claim_demo_run`) ומתאפסת יחד עם מכסת Gemini
+  - נכשל לסגור (fail closed): אין קוד מוגדר, או שאי אפשר להגיע למונה, ואז אין הרצות חיות
+- **קרדיטים של Tavily:** לכל הרצה יש תקרת קרדיטים לפי עומק (מהיר 8, רגיל 20, מעמיק 40), והרצות ההערכה משתמשות במטמון תשובות.
+- **שמירת Supabase ער:** פרויקטים חינמיים מושהים אחרי כשבוע בלי פעילות. workflow של GitHub Actions מבצע קריאה אחת לקריאה בלבד פעמיים בשבוע.
+
+## החלטות תכנון מרכזיות
+
+היומן המלא עם ההקשר והחלופות נמצא ב-[`DECISIONS.md`](DECISIONS.md).
+
+- **D33:** קודם סוכן יחיד שעובד, ואחר כך ה-API לניהול מאגר הידע.
+- **D36:** שני סוכנים במקום שישה, בנויים כך שאפשר לפצל אותם שוב בהמשך.
+- **D37:** חיפוש בעברית ובאנגלית עם תקציב קרדיטים של Tavily לפי עומק.
+- **D38:** היקף MVP לתיק עבודות. עריכה, ייצוא ל-PDF וניהול ארגון הועברו לעבודה עתידית.
+- **D40:**
+  - בדיקת השלמות רצה בקוד בלי קריאת LLM
+  - ההתאמה לסוג הפגישה היא קונפיגורציה שמוזרקת לפרומפט אחד לכל תפקיד
+  - בדיקת האמירות הכלליות היא שופט מבוסס מודל קטן, כי המודל התעלם מכלל שהופיע רק בפרומפט
+- **D41:** מודל לכל תפקיד, אחרי מדידת המכסות החינמיות.
+
+## טכנולוגיות
+
+| שכבה | טכנולוגיה |
+|---|---|
+| ממשק | Streamlit (Community Cloud) |
+| סוכנים | LangGraph, LangChain, חוזי Pydantic |
+| LLM ו-embeddings | Google Gemini (שכבה חינמית של AI Studio): `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-embedding-001` (1536 ממדים) |
+| מחקר רשת | Tavily |
+| מסד נתונים | Supabase: Postgres + pgvector + חיפוש טקסט מלא, RLS, מיגרציות SQL עם גרסאות |
+| תוספות בצד השרת | API של FastAPI לניהול מאגר הידע עם תפקידים ו-RLS, ותור משימות במסד הנתונים לקליטת מסמכים (נבנו בשלבים המוקדמים, ממשק ההדגמה לא משתמש בהם) |
+| בדיקות / CI | pytest (282 בדיקות יחידה, ועוד בדיקות אינטגרציה מול פרויקט פיתוח), gitleaks, GitHub Actions |
+
+## על נתוני ההדגמה
+
+מאגר הידע מכיל מסמכים פנימיים סינתטיים של **NexaStream**, חברת אנליטיקה בדיונית. הקורס סיפק אותם:
+- מדריכי תמחור
+- כרטיסי קרב מול מתחרים
+- סיפורי לקוח
+- ספרי מכירות (playbooks)
+- ייצוא CRM קטן של עסקאות עבר ([`crm_historical_win_loss_data_2025_2026.csv`](crm_historical_win_loss_data_2025_2026.csv)), שמאונדקס כמסמך רגיל שאפשר לחפש בו
+
+כל תדריך נכתב מנקודת המבט של NexaStream. המחקר החיצוני אמיתי, דרך Tavily, והעובדות הפנימיות מגיעות מהמסמכים הסינתטיים האלה. בפריסה אמיתית ארגון היה טוען את המסמכים שלו דרך ה-API של מאגר הידע או דרך `backend/ingest_data.py`.
+
+## הרצה מקומית
+
+Windows, ‏Python 3.12:
+
+</div>
+
+```
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+copy .env.example .env          # fill in Gemini, Tavily and Supabase keys
+```
+
+<div dir="rtl">
+
+1. **מסד נתונים:** להחיל את `supabase/migrations/` לפי הסדר (`supabase link --project-ref <ref>`, ואז `supabase db push`).
+2. **מאגר ידע:** `cd backend` ואז `python ingest_data.py`. הוא מאנדקס את `rag_knowledge_base/` ואת קובץ ה-CSV של ה-CRM, ואפשר להריץ אותו שוב בבטחה.
+3. **ממשק:** `streamlit run app.py` מתיקיית השורש. לפיתוח מקומי מגדירים `DEMO_MODE=off` ב-`.env`. בלי זה מצב ההדגמה פעיל והרצות חיות דורשות קוד.
+4. **CLI:**
+   - מתוך `backend/`: `python agent.py --company "monday.com" --website monday.com --country Israel --language he`
+   - מוסיפים `--single` לקו הבסיס של 2B
+   - קוד יציאה 3 אומר שהחברה לא זוהתה
+5. **בדיקות:** `cd backend`, ואז `python -m pytest -q` לבדיקות היחידה. מוסיפים `-m integration` כדי להריץ אותן מול פרויקט פיתוח אמיתי ב-Supabase.
+
+הפריסה מתוארת ב-[`deployment_guide.md`](deployment_guide.md).
+
+## עבודה עתידית
+
+- **סוכנים:** לפצל את סוכן המחקר לסוכנים מקבילים: פנימי / רשת / מתחרים (D36).
+- **תדריכים:** עריכה עם שמירת המקור ללא שינוי, השוואת גרסאות, ייצוא ל-PDF (ניסוי RTL בעברית עבר), מחקר המשך.
+- **מוצר:**
+  - פרופיל ארגון ופרופילים אישיים
+  - תבניות
+  - ממשק הגדרות מנהל עם גרסאות ושחזור
+  - משוב ודיווח על טענות שגויות
+  - מכסות למשתמש ותצוגות עלות
+- **ממשק:**
+  - ממשק React: נבנה שלד והונח בצד לטובת Streamlit (D39)
+  - מסך לניהול מאגר הידע: ה-API כבר קיים
+- **קליטת מסמכים:** OCR ל-PDF סרוקים.
+
+## רישיון
+
+הקוד: [MIT](LICENSE). נתוני ההדגמה (`rag_knowledge_base/` וקובץ ה-CSV של ה-CRM) הגיעו מהקורס ואינם מכוסים ברישיון.
+
+---
+
+הפרויקט פותח במאגר פרטי בנובמבר 2026 ופורסם כאן עם היסטוריה מקוצרת.
+
+</div>

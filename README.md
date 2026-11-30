@@ -8,7 +8,7 @@ An AI research assistant for B2B meetings. You give it a company name and the me
 
 ## Demo
 
-**Live demo:** [deal-prep-copilot.streamlit.app](https://deal-prep-copilot.streamlit.app/). Sample briefings open without an access code. Live runs need one (ask me), because the demo runs on free-tier quotas.
+**Live demo:** [deal-prep-copilot.streamlit.app](https://deal-prep-copilot.streamlit.app/). Sample briefings open without an access code. Live runs need one (ask me), because the demo runs on free-tier quotas. If the app has been idle it shows a sleep screen: click "Yes, get this app back up!" and it is ready in about 30 seconds.
 
 **1-minute video** (narrated walkthrough: a live run, an English and a Hebrew briefing, and the architecture):
 
@@ -190,6 +190,15 @@ python -m pip install -r requirements.txt
 copy .env.example .env          # fill in Gemini, Tavily and Supabase keys
 ```
 
+macOS / Linux, Python 3.12:
+
+```
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env            # fill in Gemini, Tavily and Supabase keys
+```
+
 1. **Database:** apply `supabase/migrations/` in order (`supabase link --project-ref <ref>`, then `supabase db push`).
 2. **Knowledge base:** `cd backend` and `python ingest_data.py`. It indexes `rag_knowledge_base/` and the CRM CSV, and it is safe to re-run.
 3. **UI:** `streamlit run app.py` from the repo root. Set `DEMO_MODE=off` in `.env` for local development. Without it, demo mode is on and live runs need a code.
@@ -236,7 +245,7 @@ This was developed in a private repository in November 2026 and published here w
 
 ## הדגמה
 
-**הדגמה חיה:** [deal-prep-copilot.streamlit.app](https://deal-prep-copilot.streamlit.app/). תדריכי הדוגמה נפתחים בלי קוד גישה. הרצה חיה דורשת קוד (אפשר לבקש ממני), כי ההדגמה רצה על מכסות חינמיות.
+**הדגמה חיה:** [deal-prep-copilot.streamlit.app](https://deal-prep-copilot.streamlit.app/). תדריכי הדוגמה נפתחים בלי קוד גישה. הרצה חיה דורשת קוד (אפשר לבקש ממני), כי ההדגמה רצה על מכסות חינמיות. אם האפליקציה לא הייתה בשימוש זמן מה, יופיע מסך שינה: לוחצים על "Yes, get this app back up!" והיא מוכנה תוך כ-30 שניות.
 
 **סרטון של דקה** (הדרכה מוקראת: הרצה חיה, תדריך באנגלית ותדריך בעברית, והארכיטקטורה): [לצפייה בסרטון](https://github.com/user-attachments/assets/fb1dc1e1-28fb-47b4-8f5e-72aecbc0eefa) · [הורדת ה-MP4](docs/video/deal-prep-copilot-demo.mp4) (3 MB).
 
@@ -420,6 +429,15 @@ py -3.12 -m venv .venv
 .venv\Scripts\activate
 python -m pip install -r requirements.txt
 copy .env.example .env          # fill in Gemini, Tavily and Supabase keys
+```
+
+macOS / Linux, Python 3.12:
+
+```
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env            # fill in Gemini, Tavily and Supabase keys
 ```
 
 <div dir="rtl">

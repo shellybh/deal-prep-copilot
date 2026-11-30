@@ -99,7 +99,7 @@ Cost figures are rough estimates for a small MVP. Verify current prices on the p
 
 ### D7 – LLM provider and models per task type
 - **Status:** Approved (2026-11-05)
-- **Context:** `.env.example` has `OPENAI_API_KEY` active and `ANTHROPIC_API_KEY` commented out. Only OpenAI is available now.
+- **Context (2026-11-05):** `.env.example` had `OPENAI_API_KEY` active and `ANTHROPIC_API_KEY` commented out. Only OpenAI was available at the time.
 
 | Option | Pros | Cons | Cost |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Exact model IDs are set in config (not hard-coded) and picked in Phase 4 from Op
 **Approved decision:** Google Gemini via Google AI Studio free tier (no credit card). The user prefers free services. Small tier = a current Gemini Flash-Lite/Flash model, strong tier = the strongest model available on the free tier. Exact model IDs live in config and are checked against Google's model list in Phase 4.
 - Free-tier caveats: rate limits (hence D18 = 1). Google may use free-tier data to improve its products, so **only sample/synthetic data**, never real organization data.
 - New env variable `GEMINI_API_KEY` (placeholder added to `.env.example`; the user adds the real key to `.env`).
-- `OPENAI_API_KEY` stays in `.env.example`. The LLM client is provider-agnostic (LangChain chat models), so switching to OpenAI or Claude later is a config change.
+- `OPENAI_API_KEY` stayed in `.env.example` at the time (it has since been removed from this repository's `.env.example`). The LLM client is provider-agnostic (LangChain chat models), so switching to OpenAI or Claude later is a config change.
 
 ### D8 – Agent framework / orchestration (+ text splitting)
 - **Status:** Approved (2026-11-05). Recommended option chosen unless stated below.
@@ -344,7 +344,7 @@ Cost note: Tavily's free plan (around 1,000 credits/month, verify) supports roug
 
 **Update 2026-11-08 (no change of decision, B added as a working route):** the Supabase CLI is linked to the dev project. The MCP's `apply_migration` stores its own timestamp and SQL Editor runs aren't recorded, so the remote history had drifted from the file names; it was fixed with `supabase migration repair`. From now on `supabase db push` (B) is the preferred way to apply a migration file, since it records the file's own version. The MCP stays for inspection (schema, SQL checks, advisors, logs) and as a fallback. The "every change is a file first" and "dev project only" rules are unchanged.
 
-### D23 – Backend API framework *(added: not listed in , but Phase 1 needs it)*
+### D23 – Backend API framework *(added: not in the original plan, but Phase 1 needs it)*
 - **Status:** Approved (2026-11-05). Recommended option chosen unless stated below.
 
 | Option | Pros | Cons |

@@ -95,12 +95,12 @@ I ran the same 7 companies through the Phase 2B single agent (the baseline) and 
 | monday.com (he, sales) | 19 / 95 | 55 / 95 | 3 → 3 |
 | QuantaLake (en, sales, KB only) | 21 / 95 | 49 / 94 | 0 → 2 |
 | Wix (he, partnership) | 15 / 100 | 60 / 98 | 0 → 7 |
-| Siemens (en, partnership) | 14 / 86 | 62 / 98 | 2 → 2 |
+| Siemens (en, partnership) | 12 / 100 | 62 / 98 | 0 → 2 |
 | Databricks (he, sales) | 21 / 81 | 55 / 96 | 1 → 4 |
 | Zorbex Dynamics (fictional) | not identified ✓ | not identified ✓ | – |
 
 **How I read it:**
-- The graph writes 2.5–4× more content with the same or a better citation rate on claims.
+- The graph writes 2.5–4× more content with a similar citation rate on claims: up to 2 points lower for QuantaLake, Wix and Siemens, the same for monday.com, and 12–15 points higher for Snowflake and Databricks.
 - It adds what the baseline lacks: an existing-relationship check from the CRM, risks, a meeting strategy and questions.
 - It costs about 4× the tokens and takes 1.5–3 minutes instead of under 1 minute.
 - **The generic-statement judge is noisy.** Wix scored 9 / 0 / 7 on the *same* text, so I don't rank the two modes by that column.
@@ -320,12 +320,12 @@ flowchart TB
 | monday.com (he, מכירה) | 19 / 95 | 55 / 95 | 3 → 3 |
 | QuantaLake (en, מכירה, מאגר ידע בלבד) | 21 / 95 | 49 / 94 | 0 → 2 |
 | Wix (he, שותפות) | 15 / 100 | 60 / 98 | 0 → 7 |
-| Siemens (en, שותפות) | 14 / 86 | 62 / 98 | 2 → 2 |
+| Siemens (en, שותפות) | 12 / 100 | 62 / 98 | 0 → 2 |
 | Databricks (he, מכירה) | 21 / 81 | 55 / 96 | 1 → 4 |
 | Zorbex Dynamics (בדיונית) | לא זוהתה ✓ | לא זוהתה ✓ | – |
 
 **איך אני קוראת את זה:**
-- הגרף כותב פי 2.5–4 יותר תוכן, עם שיעור מקורות זהה או טוב יותר בטענות.
+- הגרף כותב פי 2.5–4 יותר תוכן, עם שיעור מקורות דומה בטענות: נמוך בעד 2 נקודות ב-QuantaLake, ב-Wix וב-Siemens, זהה ב-monday.com, וגבוה ב-12–15 נקודות ב-Snowflake וב-Databricks.
 - הוא מוסיף מה שחסר בקו הבסיס: בדיקת קשר קיים מה-CRM, סיכונים, אסטרטגיית פגישה ושאלות.
 - הוא עולה בערך פי 4 בטוקנים ולוקח 1.5–3 דקות במקום פחות מדקה.
 - **השופט של האמירות הכלליות רועש.** Wix קיבל 9 / 0 / 7 על *אותו* טקסט, ולכן אני לא מדרגת את שני המצבים לפי העמודה הזו.

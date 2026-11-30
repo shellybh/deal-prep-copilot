@@ -77,9 +77,18 @@ def wrap_direction(md: str, language: str) -> str:
     return f'<div dir="rtl" style="text-align: right">\n\n{md}\n\n</div>'
 
 
+def neutralize_html(md: str) -> str:
+    """Briefing text comes from a model that read web pages, so it must not add HTML once the Hebrew
+    wrapper turns unsafe_allow_html on. Escaping "<" is enough to stop every tag; ">" stays because
+    Markdown quotes start with it, and "&" stays so text like "AT&T" is shown as written."""
+    return md.replace("<", "&lt;")
+
+
 def briefing_markdown(md: str, language: str) -> tuple[str, bool]:
-    """(Markdown for st.markdown, needs unsafe_allow_html)."""
+    """(Markdown for st.markdown, needs unsafe_allow_html). Only our own RTL wrapper is real HTML."""
     body = for_streamlit(md)
+    if language == "he":
+        body = neutralize_html(body)
     return wrap_direction(body, language), language == "he"
 
 

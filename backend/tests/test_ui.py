@@ -38,6 +38,18 @@ def test_rtl_only_for_hebrew_and_markdown_kept():
     assert not html_en and "dir=" not in en
 
 
+def test_hebrew_briefing_html_from_sources_is_escaped():
+    """Prompt injection on a web page could put HTML in a claim; with unsafe_allow_html on, it must stay text."""
+    md = ('- טענה <script>alert(1)</script> [1]\n- <img src=x onerror="alert(2)"> [2]\n'
+          '- AT&T\n\n> quote\n')
+    he, html = view.briefing_markdown(md, "he")
+    assert html
+    inner = he.removeprefix('<div dir="rtl" style="text-align: right">').removesuffix("</div>")
+    assert "<" not in inner                                          # no tag of any kind survives
+    assert "&lt;script>alert(1)&lt;/script>" in inner and "&lt;img" in inner
+    assert "AT&T" in inner and "\n> quote" in inner                  # "&" and Markdown quotes untouched
+
+
 def test_for_streamlit_hard_breaks_plain_lines_only():
     md = "info line\nGoal: x\n\n## Sources\n\n[1] a\n[2] b\n- bullet\n- bullet 2"
     out = view.for_streamlit(md).splitlines()

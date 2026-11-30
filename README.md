@@ -99,6 +99,8 @@ I ran the same 7 companies through the Phase 2B single agent (the baseline) and 
 | Databricks (he, sales) | 21 / 81 | 55 / 96 | 1 → 4 |
 | Zorbex Dynamics (fictional) | not identified ✓ | not identified ✓ | – |
 
+_Graph cited % counts claim lines only (`cited_pct_main`). Each insight also has "why it matters", "how to address" and rating sub-lines that share the citation of their title line; counting those as uncited, the graph's rate is 65–92% (QuantaLake 65, monday.com 75, Databricks 80, Wix 82, Snowflake 92, Siemens 92). Both numbers are in `evals/results/`._
+
 **How I read it:**
 - The graph writes 2.5–4× more content with a similar citation rate on claims: up to 2 points lower for QuantaLake, Wix and Siemens, the same for monday.com, and 12–15 points higher for Snowflake and Databricks.
 - It adds what the baseline lacks: an existing-relationship check from the CRM, risks, a meeting strategy and questions.
@@ -164,7 +166,7 @@ The full log with context and alternatives is in [`DECISIONS.md`](DECISIONS.md).
 | Web research | Tavily |
 | Database | Supabase: Postgres + pgvector + full-text search, RLS, versioned SQL migrations |
 | Backend extras | FastAPI knowledge-base API with roles and RLS, plus a DB-backed job queue for ingestion (built in the early phases, not used by the demo UI) |
-| Tests / CI | pytest (282 unit tests, plus integration tests against a dev project), gitleaks, GitHub Actions |
+| Tests / CI | pytest (283 unit tests, plus integration tests against a dev project), gitleaks, GitHub Actions |
 
 ## About the demo data
 
@@ -327,6 +329,8 @@ flowchart TB
 | Databricks (he, מכירה) | 21 / 81 | 55 / 96 | 1 → 4 |
 | Zorbex Dynamics (בדיונית) | לא זוהתה ✓ | לא זוהתה ✓ | – |
 
+_אחוז הציטוט של הגרף סופר רק שורות טענה (`cited_pct_main`). לכל תובנה יש גם שורות משנה של "why it matters", "how to address" ודירוג, שחולקות את הציטוט של שורת הכותרת; אם סופרים אותן כשורות בלי ציטוט, האחוז של הגרף הוא 65–92% (QuantaLake 65, monday.com 75, Databricks 80, Wix 82, Snowflake 92, Siemens 92). שני המספרים נמצאים ב-`evals/results/`._
+
 **איך אני קוראת את זה:**
 - הגרף כותב פי 2.5–4 יותר תוכן, עם שיעור מקורות דומה בטענות: נמוך בעד 2 נקודות ב-QuantaLake, ב-Wix וב-Siemens, זהה ב-monday.com, וגבוה ב-12–15 נקודות ב-Snowflake וב-Databricks.
 - הוא מוסיף מה שחסר בקו הבסיס: בדיקת קשר קיים מה-CRM, סיכונים, אסטרטגיית פגישה ושאלות.
@@ -392,7 +396,7 @@ flowchart TB
 | מחקר רשת | Tavily |
 | מסד נתונים | Supabase: Postgres + pgvector + חיפוש טקסט מלא, RLS, מיגרציות SQL עם גרסאות |
 | תוספות בצד השרת | API של FastAPI לניהול מאגר הידע עם תפקידים ו-RLS, ותור משימות במסד הנתונים לקליטת מסמכים (נבנו בשלבים המוקדמים, ממשק ההדגמה לא משתמש בהם) |
-| בדיקות / CI | pytest (282 בדיקות יחידה, ועוד בדיקות אינטגרציה מול פרויקט פיתוח), gitleaks, GitHub Actions |
+| בדיקות / CI | pytest (283 בדיקות יחידה, ועוד בדיקות אינטגרציה מול פרויקט פיתוח), gitleaks, GitHub Actions |
 
 ## על נתוני ההדגמה
 

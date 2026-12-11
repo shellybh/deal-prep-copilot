@@ -140,7 +140,7 @@ Everything runs on free tiers with no credit card. The tightest limit is Gemini 
   - a site-wide daily cap is counted atomically in Postgres (`claim_demo_run`) and resets with the Gemini quota
   - fail closed: no code configured, or no counter reachable, means no live runs
 - **Tavily credits:** each run has a credit cap by depth (Quick 8, Standard 20, In-depth 40), and eval runs use a response cache.
-- **Supabase keepalive:** free projects pause after about a week idle. A GitHub Actions workflow makes one read-only call twice a week.
+- **Supabase keepalive:** free projects pause after about a week idle. A GitHub Actions workflow makes one read-only call three times a day.
 
 ## Key design decisions
 

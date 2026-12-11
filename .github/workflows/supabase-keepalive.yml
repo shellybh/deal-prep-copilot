@@ -2,10 +2,13 @@ name: Supabase keepalive
 
 # Supabase pauses Free-plan projects after about a week with too little database
 # activity. A paused project breaks the public demo (the sample briefings are read
-# from the database). This workflow runs one small read-only query twice a week.
+# from the database). Supabase says "a few requests to the database each day" is
+# usually enough; one call twice a week was not (paused 2026-12-07 although every
+# run had answered HTTP 200). So this runs one small read-only query three times a
+# day.
 on:
   schedule:
-    - cron: "0 6 * * 1,4" # Monday and Thursday, 06:00 UTC
+    - cron: "17 2,10,18 * * *" # every day, 02:17, 10:17 and 18:17 UTC (off the hour: GitHub delays runs at :00)
   workflow_dispatch: # run by hand from the Actions tab to test it
 
 permissions: {} # needs no access to the repository

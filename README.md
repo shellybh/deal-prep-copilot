@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/fb1dc1e1-28fb-47b4-8f5e-72aecbc0eefa
 
 ![Browsing the sample briefings: English, then Hebrew (right-to-left), then the glossary](docs/images/demo.gif)
 
-> **Where it started.** This began as a demo project in an AI developer course. The course supplied the initial idea, the initial prompt, and the demo dataset: NexaStream's internal documents, the competitor battle cards and the CRM export. I designed and wrote the architecture, the agents, the research and RAG pipelines, the evaluation, the demo mode and all the decisions in [`DECISIONS.md`](DECISIONS.md).
+> **Where it started.** This began as a demo project in an AI developer course. The course supplied the initial idea, the initial prompt, and the demo dataset: NexaStream's internal documents, the competitor battle cards and the CRM export. I designed and wrote the architecture, the agents, the research and RAG pipelines, the evaluation, the demo mode and all the decisions in [`DECISIONS.md`](DECISIONS.md). I used Claude Code as an AI coding assistant during development; the design decisions were mine to make and approve.
 
 ### Screenshots
 
@@ -37,6 +37,8 @@ https://github.com/user-attachments/assets/fb1dc1e1-28fb-47b4-8f5e-72aecbc0eefa
 **A Hebrew briefing, right-to-left.** Meeting strategy, recommended questions and next steps, each marked as a recommendation and cited.
 
 ![A Hebrew sample briefing, rendered right-to-left: meeting strategy, questions and next steps](docs/images/briefing-he.png)
+
+**Sample output** (saved runs, readable without any keys): [QuantaLake, English](evals/agent_runs/2026-11-25_quantalake_en_sales_ui.md) · [monday.com, Hebrew](evals/agent_runs/2026-11-25_monday_he_sales_ui_v2.md)
 
 ## How it works
 
@@ -271,6 +273,8 @@ This was developed in a private repository in November 2026 and published here w
 
 ![תדריך דוגמה בעברית מימין לשמאל: אסטרטגיית פגישה, שאלות וצעדים הבאים](docs/images/briefing-he.png)
 
+**פלט לדוגמה** (הרצות שמורות, אפשר לקרוא בלי שום מפתח): [QuantaLake, באנגלית](evals/agent_runs/2026-11-25_quantalake_en_sales_ui.md) · [monday.com, בעברית](evals/agent_runs/2026-11-25_monday_he_sales_ui_v2.md)
+
 ## איך זה עובד
 
 1. **מזהה את החברה** מהרשת או ממאגר הידע. כשהיא לא בטוחה היא עוצרת ומבקשת את אתר החברה במקום לנחש, וחברה בדיונית חוזרת כ"לא זוהתה".
@@ -379,7 +383,7 @@ _אחוז הציטוט של הגרף סופר רק שורות טענה (`cited_p
   - תקרה יומית לכל האתר נספרת באופן אטומי ב-Postgres (`claim_demo_run`) ומתאפסת יחד עם מכסת Gemini
   - נכשל לסגור (fail closed): אין קוד מוגדר, או שאי אפשר להגיע למונה, ואז אין הרצות חיות
 - **קרדיטים של Tavily:** לכל הרצה יש תקרת קרדיטים לפי עומק (מהיר 8, רגיל 20, מעמיק 40), והרצות ההערכה משתמשות במטמון תשובות.
-- **שמירת Supabase ער:** פרויקטים חינמיים מושהים אחרי כשבוע בלי פעילות. workflow של GitHub Actions מבצע קריאה אחת לקריאה בלבד פעמיים בשבוע.
+- **שמירת Supabase ער:** פרויקטים חינמיים מושהים אחרי כשבוע בלי פעילות. workflow של GitHub Actions מבצע קריאה אחת לקריאה בלבד שלוש פעמים ביום.
 
 ## החלטות תכנון מרכזיות
 

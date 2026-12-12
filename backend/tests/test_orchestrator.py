@@ -484,7 +484,7 @@ def test_judge_sees_insight_lines_and_user_provided_summary(monkeypatch):
 
 def test_prompt_v2_rules_present():
     from app.agents.role_prompts import analysis as PA, quality as PQ, writer as PW
-    assert PA.VERSION == "analysis/v5" and PW.VERSION == "writer/v5" and PQ.VERSION == "quality/v4"
+    assert PA.VERSION == "analysis/v6" and PW.VERSION == "writer/v6" and PQ.VERSION == "quality/v4"
     assert "Size counts the same as growth" in PQ.SYSTEM and "250,000 customers" in PQ.SYSTEM   # quality/v4
     assert "A fit gap that our own documents show IS a risk" in PA.SYSTEM.replace("\n", " ")   # analysis/v5
     # 2026-11-24 elbit run: no-CRM-history gap cited to a web source; growth-only opportunity; inline IDs

@@ -168,7 +168,7 @@ The full log with context and alternatives is in [`DECISIONS.md`](DECISIONS.md).
 | Web research | Tavily |
 | Database | Supabase: Postgres + pgvector + full-text search, RLS, versioned SQL migrations |
 | Backend extras | FastAPI knowledge-base API with roles and RLS, plus a DB-backed job queue for ingestion (built in the early phases, not used by the demo UI) |
-| Tests / CI | pytest (283 unit tests, plus integration tests against a dev project), gitleaks, GitHub Actions |
+| Tests / CI | pytest (286 unit tests, plus integration tests against a dev project), gitleaks, GitHub Actions |
 
 ## About the demo data
 
@@ -409,7 +409,7 @@ _אחוז הציטוט של הגרף סופר רק שורות טענה (`cited_p
 | מחקר רשת | Tavily |
 | מסד נתונים | Supabase: Postgres + pgvector + חיפוש טקסט מלא, RLS, מיגרציות SQL עם גרסאות |
 | תוספות בצד השרת | API של FastAPI לניהול מאגר הידע עם תפקידים ו-RLS, ותור משימות במסד הנתונים לקליטת מסמכים (נבנו בשלבים המוקדמים, ממשק ההדגמה לא משתמש בהם) |
-| בדיקות / CI | pytest (283 בדיקות יחידה, ועוד בדיקות אינטגרציה מול פרויקט פיתוח), gitleaks, GitHub Actions |
+| בדיקות / CI | pytest (286 בדיקות יחידה, ועוד בדיקות אינטגרציה מול פרויקט פיתוח), gitleaks, GitHub Actions |
 
 ## על נתוני ההדגמה
 

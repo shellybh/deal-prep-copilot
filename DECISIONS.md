@@ -31,7 +31,7 @@ Cost figures are rough estimates for a small MVP. Verify current prices on the p
 | D20 | Organization profile process | Approved | Admin owns it. Manual form + optional AI draft from KB. Review reminder after 90 days. |
 | D21 | Source credibility rules | Approved | Rule-based source tiers + LLM evidence assessment + corroboration rule |
 | D22 | Schema creation | Approved | **Supabase MCP connected to Claude Code** applies versioned SQL files from `supabase/migrations/` |
-| D23 | Backend API framework *(not in , needed for Phase 1)* | Approved | FastAPI |
+| D23 | Backend API framework *(not in the brief, needed for Phase 1)* | Approved | FastAPI |
 | D24 | Additional-context field | Approved | One free-text field with one classification (two context fields of the brief merged) |
 | D25 | Progress stages | Approved | 7 stages: Company Identification + the 5 research / writing stages + Quality Checks |
 | D27 | Admin view of reported claims | Approved | Admin can view the **full briefing** that contains a reported claim |
@@ -72,7 +72,7 @@ Cost figures are rough estimates for a small MVP. Verify current prices on the p
 
 ### D4 – CRM CSV as a regular KB document
 - **Date:** 2026-11-05 · **Status:** Approved
-- **Decision:** `crm_historical_win_loss_data_2025_2026.csv` is ingested as a regular internal document. No CRM integration. The original file is kept in full in Storage. ML deal prediction is an optional extension after the MVP, only with approval ( item 1). Not planned in phases 1–8.
+- **Decision:** `crm_historical_win_loss_data_2025_2026.csv` is ingested as a regular internal document. No CRM integration. The original file is kept in full in Storage. ML deal prediction is an optional extension after the MVP, only with approval. Not planned in phases 1–8.
 - **Rationale:** Keeps scope small without blocking the extension later.
 
 ### D5 – Python environment
@@ -166,7 +166,7 @@ Note: A and B both use 1536, so switching between them later needs re-embedding 
 | C. BM25 extension (e.g. ParadeDB `pg_search`) | Real BM25 ranking. | **Verified 2026-11-05: `pg_search` is not in the project's extension list.** Would need a self-hosted Postgres → contradicts D2. | Self-hosting cost |
 | *Note (found 2026-11-05)* | The project offers **PGroonga** (full-text search for all languages, including Hebrew) and `pg_trgm` (fuzzy name matching). Not adopted. Can be evaluated in Phase 2 if Hebrew keyword recall with `simple` is weak. | Extra extension to learn | Free |
 
-Hebrew semantic recall relies on vector search.  says "BM25-style ranking". Option A is BM25-like only in spirit. See contradiction C1.
+Hebrew semantic recall relies on vector search. The brief says "BM25-style ranking". Option A is BM25-like only in spirit.
 **Recommendation:** A.
 
 ### D11 – Hybrid ranking
@@ -204,7 +204,7 @@ Hebrew semantic recall relies on vector search.  says "BM25-style ranking". Opti
 
 **Chunking (proposed):**
 - Text (updated 2026-11-06): default = `RecursiveCharacterTextSplitter`, ~500 characters, 50 overlap, configurable. Alternative evaluated in Phase 2: split by headings (MD/DOCX) first, then by size (~800–1,000 characters), so tables and sections stay whole. Keep the method with better hit@k / MRR. Chunks go to the `corporate_documents` table. Metadata: `file_name`, `chunk_index`, `section` (nearest heading, page, or CSV row range).
-- **CSV:** groups of rows (default 10 rows, or fewer if the token budget is exceeded). Each chunk repeats the header and renders each row as `Column: value` lines, so it reads well for both embeddings and FTS. Location = file name + row range (e.g. rows 11–20), as  requires. The whole original file stays in Storage (D4).
+- **CSV:** groups of rows (default 10 rows, or fewer if the token budget is exceeded). Each chunk repeats the header and renders each row as `Column: value` lines, so it reads well for both embeddings and FTS. Location = file name + row range (e.g. rows 11–20), as the brief requires. The whole original file stays in Storage (D4).
 
 **Recommendation:** As above. Cost: free.
 
@@ -287,14 +287,14 @@ Cost note: Tavily's free plan (around 1,000 credits/month, verify) supports roug
   - A. **30 runs per user per month, soft limit (warning at 80% and 100%, run still allowed). Admin can set a hard limit or approve extra runs per user.** (recommended)
   - B. No default quota, only tracking.
   - C. Hard default limit (e.g. 20/month).
-- **Rationale:**  says the default is not a hard block. 30 Standard runs ≈ 450–600 Tavily credits, so the free Tavily plan supports about one active user plus testing. In-depth runs could count as 3 runs (optional, adds complexity, not recommended for MVP).
+- **Rationale:** The brief says the default is not a hard block. 30 Standard runs ≈ 450–600 Tavily credits, so the free Tavily plan supports about one active user plus testing. In-depth runs could count as 3 runs (optional, adds complexity, not recommended for MVP).
 - **Approved decision:** **30 runs per user per month**, soft limit, warnings at 80% and 100%. Admin can set a hard limit or approve extra runs. Note: the Tavily free plan supports ~55 Standard runs per month for the whole system, so one heavy user could use most of it. The Phase 8 usage view shows remaining credits.
 
 ### D20 – Organization profile update process and ownership
 - **Status:** Approved (2026-11-05). Recommended option chosen unless stated below.
 - **Options:**
   - A. Admin edits a manual form only. Shows `last_reviewed_at`. Dashboard reminder to admins after 90 days.
-  - B. **A + an optional "Draft from knowledge base" button: the LLM proposes field values from selected KB documents, the admin reviews and saves.** (recommended,  says the profile can be filled "with help from KB documents")
+  - B. **A + an optional "Draft from knowledge base" button: the LLM proposes field values from selected KB documents, the admin reviews and saves.** (recommended, the brief says the profile can be filled "with help from KB documents")
   - C. Automatic re-generation from the KB on every upload.
 - **Pros of B:** Matches the brief, keeps a human in control, no surprise changes. **Cons:** One more LLM feature (small).
 - **Cost:** A few cents per draft.
@@ -391,7 +391,7 @@ Cost note: Tavily's free plan (around 1,000 credits/month, verify) supports roug
 - **Decision:**
   1. **Upload limits:** max **20 MB** per file (Supabase free tier allows 50 MB per file and 1 GB total). Allowed formats: PDF, DOCX, TXT, MD, CSV (D3), checked by extension **and** file content (magic bytes / UTF-8 decode), not only the extension. Max **~500 chunks** per document: larger → `failed` with a clear message (protects the Gemini embedding free-tier quota).
   2. **No OCR in the MVP:** a scanned PDF (no extractable text) → `failed` with a clear message ("no extractable text, probably a scanned document; upload a digital version or a text file"). OCR is an **optional later extension** (Future work), consistent with D13.
-  3. **Regular users: read-only access.** They see the list of current, indexed documents (name, type, update date) and can use the KB test search box. Upload, replace, delete, failed documents and failure messages are **admin only**. Matches  ("use the knowledge base") and the existing 2A RLS read policy.
+  3. **Regular users: read-only access.** They see the list of current, indexed documents (name, type, update date) and can use the KB test search box. Upload, replace, delete, failed documents and failure messages are **admin only**. Matches the brief ("use the knowledge base") and the existing 2A RLS read policy.
 - **Rationale:** Limits fit the free tiers. Read-only visibility lets users see what the agents rely on without risking the KB.
 - **Alternatives:** Larger limits (closer to the 50 MB Storage cap); KB visible to admins only (regular users use it only through agents); OCR now (Tesseract locally, weak Hebrew; or Gemini vision, conflicts with D7 "sample data only").
 
@@ -414,22 +414,22 @@ Cost note: Tavily's free plan (around 1,000 credits/month, verify) supports roug
 
 ### D37 – Tavily credit budget and search languages (Phase 3 open questions)
 - **Date:** 2026-11-08 · **Status:** Approved
-- **Context:** Tavily account checked 2026-11-08 via `GET /usage`: plan **Researcher (free), 1,000 credits/month**, 10 used. Rates assumed: basic search 1 credit, advanced 2, extract 1 credit per 5 URLs (basic); verify on Tavily's pricing page. The agent eval (5–8 companies × single agent vs. two agents) could use half the monthly budget.  asks for the local language + English for every company.
+- **Context:** Tavily account checked 2026-11-08 via `GET /usage`: plan **Researcher (free), 1,000 credits/month**, 10 used. Rates assumed: basic search 1 credit, advanced 2, extract 1 credit per 5 URLs (basic); verify on Tavily's pricing page. The agent eval (5–8 companies × single agent vs. two agents) could use half the monthly budget. The brief asks for the local language + English for every company.
 - **Decision:**
   1. **Credit budget (amends D17):**
      - D17's web-query numbers are a **cap per run, including extra research rounds** (not per round).
      - **In-depth uses `search_depth = basic`** in the MVP (more searches instead of expensive ones). `advanced` stays a config option.
      - **Per-run Tavily credit cap** in the settings (defaults: Quick 8, Standard 20, In-depth 40). When reached, the run stops searching, continues with what it has, and the briefing marks the gaps. Credits per run are recorded.
      - **Cache Tavily responses during eval and tests** (keyed by request body), so re-running the same company costs no credits. Off in normal runs.
-  2. **Search languages: Hebrew and English only in the MVP (amends ):**
+  2. **Search languages: Hebrew and English only in the MVP (amends the brief):**
      - **Israeli company:** Hebrew + English queries.
      - **Any other country:** English queries (international sources), **plus one Hebrew query** (e.g. `"<company> ישראל"`) at every depth (Quick too) to catch Israeli activity (R&D center, customers, partners).
      - The country field stays: used for company identification, in query wording, and for official-source tiering (e.g. `.gov.il`, MAYA only for Israel).
-     - **Transparency:** the briefing stores and shows `search_languages`. When the company's local language wasn't searched, the briefing says so ("searched in English and Hebrew only; local-language sources not checked"), consistent with .
+     - **Transparency:** the briefing stores and shows `search_languages`. When the company's local language wasn't searched, the briefing says so ("searched in English and Hebrew only; local-language sources not checked"), consistent with the brief.
      - The country → language table stays in config. Adding a language later = one row, no agent changes.
   3. All search-language queries count inside the per-run query cap.
 - **Rationale:** Fits the free plan with room for development and eval. Two languages we can actually judge in eval, matching the KB, embeddings and briefing languages. The extra Hebrew query is cheap and useful for an Israeli seller.
-- **Alternatives:** Keep D17 as per-round budgets with `advanced` for In-depth (≈ 17–22 In-depth runs/month); local language + English per  (better coverage of non-English companies, more queries, results we can't evaluate); English only for foreign companies (one credit cheaper, misses Israeli activity).
+- **Alternatives:** Keep D17 as per-round budgets with `advanced` for In-depth (≈ 17–22 In-depth runs/month); local language + English per the brief (better coverage of non-English companies, more queries, results we can't evaluate); English only for foreign companies (one credit cheaper, misses Israeli activity).
 
 ### D38 – Portfolio MVP scope
 - **Date:** 2026-11-09 · **Status:** Approved
@@ -438,10 +438,10 @@ Cost note: Tavily's free plan (around 1,000 credits/month, verify) supports roug
   1. **New order:** **3.5** grounding fix → **4-lite** → **5 Streamlit UI** (D39) → **6 demo mode + deploy** (D39) → **7 portfolio polish**.
   2. **3.5 – grounding fix:** prompt v3 with a rule against generic market statements (every claim must be about the specific company and backed by a source, otherwise it goes under missing information); an **optional** company website (`--website`, passed to research as `company_domain`), not a required one; when the company can't be identified, stop with "company not identified, please provide the website" instead of writing a briefing; an eval case with a fictional company.
   3. **4-lite keeps:** Pydantic contracts, the two agents in the LangGraph graph (D36), bounded extra research round (D17), citations + claim confidence + conflicts (D21), basic quality checks, simple persistence of runs / stages / briefings / sources / claims, simple usage logging (tokens, Tavily credits), retries with "failed stage → continue, mark incomplete", the 2B-vs-graph eval.
-  4. **4-lite drops:** `stopping` / `stopped` states and user cancel ( except per-stage persistence), the research-run queue with a concurrency limit (the 2C `jobs` queue stays as is for ingestion), `system_settings_versions` and admin rollback (depth config stays in code, `app/research/depth.py`), `briefing_versions`, organization profile input.
+  4. **4-lite drops:** `stopping` / `stopped` states and user cancel (except per-stage persistence), the research-run queue with a concurrency limit (the 2C `jobs` queue stays as is for ingestion), `system_settings_versions` and admin rollback (depth config stays in code, `app/research/depth.py`), `briefing_versions`, organization profile input.
   5. **Moved to "Future work"** (listed in the README, not built): editing + versions + comparison, PDF export, follow-up research, organization and personal profiles, user management screen, templates, admin settings UI, feedback and claim reports, quotas, cost views, queue/stop UX, the React frontend block and the KB management screen.
   6. **Kept unchanged:** everything already built (Phases 1–3, incl. the React skeleton, Supabase Auth/RLS and the KB management API). They're described in the README as built foundations; the React skeleton is marked "not used by the demo".
-  7. **ML win probability: not built.** 30 synthetic rows give no credible signal, and new companies have no `Previous_Interactions_Count`. Stays optional ( item 1, D4).
+  7. **ML win probability: not built.** 30 synthetic rows give no credible signal, and new companies have no `Previous_Interactions_Count`. Stays optional (D4).
   8. **D30 amended:** the repo becomes **public** in step 7, only after a secret scan of the **full git history**.
 - **Rationale:** Smallest scope that still shows the distinctive parts: a two-agent graph, hybrid RAG, Hebrew + English research with tiered sources, grounding rules and a measured eval, plus a live link a visitor can open. Saves the whole frontend block and most of Phases 5–8.
 - **Alternatives:** Keep the full plan (D34; most features, weeks more work nobody sees in a portfolio); also build the ML win-probability model and require the company URL (weak model, more friction); stop after Phase 4 with CLI only (no visible demo).
